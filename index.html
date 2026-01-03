@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cotizador Fotovoltaico</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ---- Estilo General ---- */
+        :root {
+            --primary: #0052ff;
+            --primary-dark: #003082;
+            --primary-light: #e8f8ff;
+            --secondary: #00c853;
+            --accent: #ff6d00;
+            --text: #1a1a1a;
+            --text-light: #64748b;
+            --bg-light: #f4f8ff;
+            --white: #ffffff;
+            --shadow: 0 20px 45px rgba(0,0,0,0.12);
+            --radius: 12px;
+            --card-bg: #ffffff;
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: "Inter", "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, var(--primary-light), var(--bg-light));
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* ---- BARRA SUPERIOR ---- */
+        .header {
+            background: var(--primary);
+            padding: 20px 30px;
+            color: var(--white);
+            font-size: 22px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        /* ---- CONTENEDOR PRINCIPAL ---- */ 
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            background: var(--white);
+            padding: 45px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            animation: fadeIn 0.5s ease;
+            position: relative;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 30px;
+            color: var(--primary-dark);
+            letter-spacing: -0.5px;
+        }
+
+        h2 {
+            color: var(--primary-dark);
+            font-size: 20px;
+            margin-top: 0;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h2 i {
+            color: var(--primary);
+        }
+
+        h3 {
+            color: var(--primary-dark);
+            font-size: 18px;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary-light);
+        }
+
+        /* ---- PASOS DEL FORMULARIO (son estrictos) ---- */
+        .form-step {
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        .form-step.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* ---- INDICADOR DE PASOS (parte superior) ---- */
+        .step-indicator {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            position: relative;
+            padding: 0 20px;
+        }
+
+        .step-indicator::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 50px;
+            right: 50px;
+            height: 2px;
+            background: #e2e8f0;
+            z-index: 1;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+            flex: 1;
+        }
+
+        .step-circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            color: var(--text-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-bottom: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .step.active .step-circle {
+            background: var(--primary);
+            color: white;
+        }
+
+        .step.completed .step-circle {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .step-label {
+            font-size: 14px;
+            color: var(--text-light);
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .step.active .step-label {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* ---- FORMULARIOS ---- */
+        label {
+            font-weight: 600;
+            display: block;
+            margin-top: 15px;
+            color: var(--text);
+            font-size: 15px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="email"],
+        select {
+            width: 100%;
+            padding: 14px;
+            margin-top: 8px;
+            border: 1.7px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 16px;
+            background: #f8fafc;
+            transition: all 0.25s ease;
+        }
+
+        input:focus,
+        select:focus {
+            background: #fff;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 4px rgba(37,99,235,0.20);
+            outline: none;
+        }
+
+        /* ---- DIMENSIONAMIENTO DEL SISTEMA MODIFICADO ---- */
+        .dimensionamiento-sistema {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 25px;
+            margin-top: 20px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .dimensionamiento-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .dimensionamiento-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ---- ESTILOS NUEVOS PARA DIMENSIONAMIENTO ---- */
+        .dimension-item {
+            text-align: center;
+            padding: 20px 15px;
+            background: var(--white);
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            cursor: pointer;
+        }
+
+        .dimension-item:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+            transform: translateY(-2px);
+            background-color: #f5f5f5;
+        }
+
+        .dimension-icon {
+            font-size: 36px;
+            margin-bottom: 15px;
+            color: var(--primary);
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dimension-valor {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .dimension-label {
+            font-size: 14px;
+            color: var(--text);
+            font-weight: 600;
+            margin-top: 10px;
+            margin-bottom: 5px;
+        }
+
+        .dimension-subtext {
+            font-size: 12px;
+            color: var(--text-light);
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        /* ---- DATOS TÉCNICOS MEJORADOS ---- */
+        .datos-tecnicos {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 25px;
+            margin-top: 30px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .datos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .dato-tecnico-item {
+            background: #f8fafc;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .dato-tecnico-label {
+            font-size: 14px;
+            color: var(--text-light);
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .dato-tecnico-valor {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        /* ---- TABLA DE PRESUPUESTO DINÁMICA ---- */
+        .tabla-presupuesto {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 30px 0;
+            font-size: 14px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            background: white;
+        }
+
+        .tabla-presupuesto thead {
+            background: var(--primary-dark);
+            color: white;
+        }
+
+        .tabla-presupuesto th {
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 700;
+            border-bottom: 2px solid var(--primary);
+            font-size: 14px;
+        }
+
+        .tabla-presupuesto tbody tr {
+            border-bottom: 1px solid #e2e8f0;
+            transition: background 0.2s;
+        }
+
+        .tabla-presupuesto tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .tabla-presupuesto td {
+            padding: 10px 16px;
+            vertical-align: middle;
+        }
+
+        .tabla-presupuesto .codigo {
+            width: 70px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            background: #f0f6ff;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .tabla-presupuesto .descripcion {
+            flex: 1;
+            font-weight: 500;
+            padding-right: 15px;
+            font-size: 13.5px;
+        }
+
+        .tabla-presupuesto .cantidad {
+            width: 80px;
+            text-align: center;
+            font-size: 13.5px;
+        }
+
+        .tabla-presupuesto .precio-unitario {
+            width: 100px;
+            text-align: right;
+            font-size: 13.5px;
+        }
+
+        .tabla-presupuesto .precio-total {
+            width: 120px;
+            text-align: right;
+            font-weight: 700;
+            color: var(--primary-dark);
+            font-size: 13.5px;
+        }
+
+        .tabla-presupuesto .item-subtotal {
+            background: #e8f0ff;
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .tabla-presupuesto .item-total {
+            background: var(--primary-light);
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .tabla-presupuesto .total-final {
+            background: var(--primary-light);
+            color: #000000;
+            font-weight: 800;
+            font-size: 16px;
+        }
+
+        .tabla-presupuesto .total-final td {
+            color: #000000;
+        }
+
+        .input-presupuesto {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            font-size: 13px;
+            text-align: center;
+            background: white;
+            transition: all 0.2s;
+        }
+
+        .input-presupuesto:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0,82,255,0.15);
+            outline: none;
+        }
+
+        /* ---- RESUMEN DE COTIZACIÓN ---- */
+        .resumen-cliente {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: var(--radius);
+            border: 1px solid #e2e8f0;
+            margin-top: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .info-cliente-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .info-cliente-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .info-cliente-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px dashed #e2e8f0;
+        }
+
+        .info-cliente-item strong {
+            color: var(--primary-dark);
+            font-weight: 600;
+        }
+
+        .info-cliente-item span {
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        /* ---- BOTONES DE NAVEGACIÓN ---- */
+        .form-navigation {
+            display: flex;
+            gap: 15px;
+            margin-top: 35px;
+            justify-content: space-between;
+        }
+
+        button {
+            padding: 16px 24px;
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-width: 120px;
+        }
+
+        .btn-next {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            box-shadow: 0 8px 20px rgba(0,60,255,0.35);
+        }
+
+        .btn-next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,60,255,0.45);
+        }
+
+        .btn-prev {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-prev:hover {
+            background: var(--primary-light);
+        }
+
+        .btn-calculate {
+            background: linear-gradient(135deg, var(--secondary), #00a843);
+            box-shadow: 0 8px 20px rgba(0,200,83,0.35);
+        }
+
+        .btn-calculate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,200,83,0.45);
+        }
+
+        .btn-restart {
+            background: transparent;
+            color: var(--accent);
+            border: 2px solid var(--accent);
+        }
+
+        .btn-restart:hover {
+            background: #fff8f0;
+        }
+
+        .btn-export {
+            background: linear-gradient(135deg, #ff6d00, #ff9100);
+            box-shadow: 0 8px 20px rgba(255,109,0,0.35);
+        }
+
+        .btn-export:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255,109,0,0.45);
+        }
+
+        /* ---- RESULTADO TRAS completar datos---- */
+        .resultado {
+            margin-top: 35px;
+            padding: 25px;
+            background: linear-gradient(135deg, var(--primary-light), #e8f0ff);
+            border-left: 6px solid var(--primary);
+            border-radius: var(--radius);
+            font-size: 21px;
+            font-weight: 600;
+            color: var(--primary-dark);
+            display: none;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+
+        .resultado-destacado {
+            font-size: 28px;
+            color: var(--secondary);
+            margin: 10px 0;
+        }
+
+        /* ---- PIE DE PÁGINA ---- */
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            font-size: 14px;
+            color: var(--text-light);
+            padding: 20px;
+        }
+
+        /* ---- RESPUESTAS A INTERACCIÓN ---- */
+        @media (max-width: 768px) {
+            .container {
+                padding: 25px;
+                margin: 20px;
+            }
+            
+            .form-navigation {
+                flex-direction: column;
+            }
+            
+            .step-indicator {
+                padding: 0 10px;
+            }
+            
+            .step-label {
+                font-size: 12px;
+            }
+            
+            .tabla-presupuesto {
+                font-size: 12px;
+            }
+            
+            .tabla-presupuesto th,
+            .tabla-presupuesto td {
+                padding: 8px 6px;
+            }
+            
+            .tabla-presupuesto .precio-unitario,
+            .tabla-presupuesto .precio-total {
+                width: 80px;
+            }
+        }
+
+        /* ---- SECCIONES ESPECÍFICAS ---- */
+        .seccion-titulo {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 20px;
+            border-radius: var(--radius) var(--radius) 0 0;
+            margin-top: 40px;
+            font-size: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .seccion-contenido {
+            background: white;
+            padding: 25px;
+            border: 1px solid #e2e8f0;
+            border-top: none;
+            border-radius: 0 0 var(--radius) var(--radius);
+            margin-bottom: 30px;
+        }
+
+        /* ---- CONTROLES DE TABLA ---- */
+        .control-tabla {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .input-tabla {
+            width: 80px;
+            padding: 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .btn-tabla {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .btn-tabla:hover {
+            background: var(--primary-dark);
+        }
+
+        /* ---- BOTONES DE ACCIÓN ---- */
+        .acciones-presupuesto {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <i class="fas fa-solar-panel"></i>
+        <span>Cotizador Fotovoltaico</span>
+    </div>
+
+    <div class="container">
+        <!-- TÍTULO PRINCIPAL SIEMPRE VISIBLE -->
+        <h1>Cotizador de Sistema Fotovoltaico</h1>
+        <p style="text-align: center; color: var(--text-light); margin-bottom: 30px;">
+            Complete la información requerida en cada paso para generar su cotización personalizada
+        </p>
+        
+        <!-- INDICADOR DE PASOS -->
+        <div class="step-indicator">
+            <div class="step active" data-step="1">
+                <div class="step-circle">1</div>
+                <div class="step-label">Tipo de Solución</div>
+            </div>
+            <div class="step" data-step="2">
+                <div class="step-circle">2</div>
+                <div class="step-label">Pre-dimensionamiento</div>
+            </div>
+            <div class="step" data-step="3">
+                <div class="step-circle">3</div>
+                <div class="step-label">Resumen</div>
+            </div>
+        </div>
+        
+        <!-- = PASO 1: TIPO DE SOLUCIÓN = -->
+        <div class="form-step active" id="step1">
+            <h2><i class="fas fa-clipboard-list"></i> Información del Proyecto</h2>
+            
+            <!-- Información de la Empresa - SOLO 2 CAMPOS -->
+            <div class="empresa-info" style="background: #f8fafc; padding: 25px; border-radius: var(--radius);">
+                <h3 style="color: var(--primary-dark); margin-top: 0; margin-bottom: 15px;">
+                    <i class="fas fa-building"></i> Información de la Empresa
+                </h3>
+                <div class="empresa-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div>
+                        <label>Razón Social</label>
+                        <input type="text" id="razon-social" placeholder="Nombre completo de la empresa" required>
+                    </div>
+                    <div>
+                        <label>RUC</label>
+                        <input type="text" id="ruc" placeholder="RUC" pattern="[0-9]{11}" maxlength="11" required>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- TIPO DE SOLUCIÓN -->
+            <h2><i class="fas fa-solar-panel"></i> Tipo de Solución</h2>
+            <p style="color: var(--text-light); margin-bottom: 10px;">
+                Seleccione el tipo de solución que requiere:
+            </p>
+            
+            <div class="tipo-solucion-container" style="background: #f8fafc; padding: 25px; border-radius: var(--radius);">
+                <div class="solucion-checkbox" onclick="toggleSolucion(this, 'SFV ON GRID')" style="display: flex; align-items: center; margin-bottom: 15px; padding: 15px; background: white; border-radius: 8px; border: 2px solid #e2e8f0; transition: all 0.3s ease; cursor: pointer;">
+                    <input type="checkbox" id="solucion-on-grid" name="tipo-solucion" value="SFV ON GRID" style="margin-right: 15px; width: 20px; height: 20px; cursor: pointer;">
+                    <div class="solucion-info" style="flex: 1;">
+                        <div class="solucion-titulo" style="font-weight: 700; font-size: 17px; color: var(--primary-dark); margin-bottom: 3px;">SFV ON GRID</div>
+                        <div class="solucion-desc" style="color: var(--text-light); font-size: 14px;">Sistema Conectado a la Red</div>
+                    </div>
+                </div>
+                
+                <div class="solucion-checkbox" onclick="toggleSolucion(this, 'SFV OFF GRID')" style="display: flex; align-items: center; margin-bottom: 15px; padding: 15px; background: white; border-radius: 8px; border: 2px solid #e2e8f0; transition: all 0.3s ease; cursor: pointer;">
+                    <input type="checkbox" id="solucion-off-grid" name="tipo-solucion" value="SFV OFF GRID" style="margin-right: 15px; width: 20px; height: 20px; cursor: pointer;">
+                    <div class="solucion-info" style="flex: 1;">
+                        <div class="solucion-titulo" style="font-weight: 700; font-size: 17px; color: var(--primary-dark); margin-bottom: 3px;">SFV OFF GRID</div>
+                        <div class="solucion-desc" style="color: var(--text-light); font-size: 14px;">Sistema Aislado</div>
+                    </div>
+                </div>
+                
+                <div class="solucion-checkbox" onclick="toggleSolucion(this, 'BOMBEO SOLAR')" style="display: flex; align-items: center; margin-bottom: 15px; padding: 15px; background: white; border-radius: 8px; border: 2px solid #e2e8f0; transition: all 0.3s ease; cursor: pointer;">
+                    <input type="checkbox" id="solucion-bombeo" name="tipo-solucion" value="BOMBEO SOLAR" style="margin-right: 15px; width: 20px; height: 20px; cursor: pointer;">
+                    <div class="solucion-info" style="flex: 1;">
+                        <div class="solucion-titulo" style="font-weight: 700; font-size: 17px; color: var(--primary-dark); margin-bottom: 3px;">BOMBEO SOLAR</div>
+                        <div class="solucion-desc" style="color: var(--text-light); font-size: 14px;">Sistema de Bombeo Solar</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-navigation">
+                <div></div>
+                <button class="btn-next" onclick="validarPaso1()">
+                    Siguiente <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- = PASO 2: PRE-DIMENSIONAMIENTO = -->
+        <div class="form-step" id="step2">
+            <h2><i class="fas fa-ruler-combined"></i> Pre-dimensionamiento</h2>
+            
+            <div id="campos-pre-dimensionamiento" style="background: #f8fafc; padding: 25px; border-radius: var(--radius); margin-top: 20px;">
+                <!-- Los campos se cargarán dinámicamente según la solución seleccionada -->
+            </div>
+            
+            <div class="form-navigation">
+                <button class="btn-prev" onclick="prevStep(1)">
+                    <i class="fas fa-arrow-left"></i> Anterior
+                </button>
+                <button class="btn-next" onclick="validarPaso2()">
+                    Siguiente <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- = PASO 3: RESUMEN DE COTIZACIÓN = -->
+        <div class="form-step" id="step3">
+            <!-- DIMENSIONAMIENTO DEL SISTEMA SIMPLIFICADO - MODIFICADO -->
+            <div class="dimensionamiento-sistema">
+                <h2 style="color: var(--primary-dark); margin-top: 0;">
+                    <i class="fas fa-chart-bar"></i> Dimensionamiento del Sistema
+                </h2>
+                <p style="color: var(--text-light); margin-bottom: 25px;">
+                    Resumen de un pre-dimensionamiento breve en base a los parámetros de entrada
+                </p>
+                
+                <div class="dimensionamiento-grid" id="grid-dimensionamiento">
+                    <!-- Se llenará dinámicamente con 3 componentes simplificados -->
+                </div>
+            </div>
+            
+            <!-- DATOS TÉCNICOS SEGÚN SISTEMA - MEJORADO -->
+            <div id="datos-tecnicos-seccion" style="display: none;">
+                <div class="seccion-titulo">
+                    <i class="fas fa-microchip"></i> Datos de Salida Técnicos
+                </div>
+                <div class="datos-tecnicos" id="datos-tecnicos-contenido">
+                    <!-- Se llenará dinámicamente -->
+                </div>
+            </div>
+            
+            <!-- RESUMEN DE COTIZACIÓN REORGANIZADO -->
+            <div class="seccion-titulo">
+                <i class="fas fa-file-invoice-dollar"></i> Resumen de Cotización
+            </div>
+            <div class="resumen-cliente">
+                <!-- Destacando datos del cliente -->
+                <div style="text-align: center; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 2px solid var(--primary-light);">
+                    <h3 style="margin: 0; color: var(--primary-dark); font-size: 22px;">
+                        <i class="fas fa-user-tie"></i> Información del Cliente
+                    </h3>
+                    <p style="color: var(--text-light); margin-top: 5px;">Datos principales del proyecto</p>
+                </div>
+                
+                <div class="info-cliente-grid">
+                    <div class="info-cliente-item" style="background: #f0f6ff; padding: 15px; border-radius: 8px; border: none;">
+                        <strong>Cliente:</strong>
+                        <span id="res-cliente" style="font-weight: 700; color: var(--primary-dark);">No especificado</span>
+                    </div>
+                    <div class="info-cliente-item" style="background: #f0f6ff; padding: 15px; border-radius: 8px; border: none;">
+                        <strong>RUC:</strong>
+                        <span id="res-ruc" style="font-weight: 700; color: var(--primary-dark);">No especificado</span>
+                    </div>
+                    <div class="info-cliente-item" style="background: #f0f6ff; padding: 15px; border-radius: 8px; border: none;">
+                        <strong>Tipo de Solución:</strong>
+                        <span id="res-tipo-solucion" style="font-weight: 700; color: var(--primary-dark);">No seleccionado</span>
+                    </div>
+                    <div class="info-cliente-item" style="background: #f0f6ff; padding: 15px; border-radius: 8px; border: none;">
+                        <strong>Área mínima requerida:</strong>
+                        <span id="res-area-minima" style="font-weight: 700; color: var(--primary-dark);">0 m²</span>
+                    </div>
+                    <div class="info-cliente-item" style="background: #f0f6ff; padding: 15px; border-radius: 8px; border: none;">
+                        <strong>Ubicación:</strong>
+                        <span id="res-ubicacion" style="font-weight: 700; color: var(--primary-dark);">No especificado</span>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 25px; padding: 20px; background: linear-gradient(135deg, #e8f6ef, #f0f8f0); border-radius: 8px; border-left: 4px solid var(--secondary);">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3 style="margin: 0; color: var(--primary-dark);">
+                            <i class="fas fa-file-alt"></i> Detalles del Proyecto
+                        </h3>
+                        <div style="color: var(--text-light);" id="fecha-cotizacion">
+                            <!-- Fecha se llenará con JavaScript -->
+                        </div>
+                    </div>
+                    <p style="margin-top: 10px; color: var(--text-light);">
+                        Cotización válida por 30 días a partir de la fecha de emisión
+                    </p>
+                </div>
+            </div>
+            
+            <!-- DETALLES DE COTIZACIÓN DINÁMICA -->
+            <div class="seccion-titulo">
+                <i class="fas fa-calculator"></i> Cálculo de Presupuesto
+            </div>
+            <div class="seccion-contenido">
+                <h3 style="margin-top: 0; color: var(--primary-dark);">
+                    Presupuesto - <span id="titulo-proyecto">Seleccione Tipo de Proyecto</span>
+                </h3>
+                
+                <!-- Tabla de Presupuesto Dinámica -->
+                <div style="overflow-x: auto;">
+                    <table class="tabla-presupuesto" id="tabla-presupuesto">
+                        <thead>
+                            <tr>
+                                <th class="codigo">CÓDIGO</th>
+                                <th class="descripcion">DESCRIPCIÓN</th>
+                                <th class="cantidad">CANTIDAD</th>
+                                <th class="precio-unitario">PRECIO UNIT.</th>
+                                <th class="precio-total">MONTO (USD)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cuerpo-presupuesto">
+                            <!-- Se generará dinámicamente según el tipo de proyecto -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Botones de acción - MODIFICADO: Solo un botón -->
+                <div class="acciones-presupuesto">
+                    <button class="btn-calculate" onclick="generarCotizacion()">
+                        <i class="fas fa-file-invoice-dollar"></i> Generar Cotización
+                    </button>
+                </div>
+            </div>
+            
+            <div class="form-navigation">
+                <button class="btn-prev" onclick="prevStep(2)">
+                    <i class="fas fa-arrow-left"></i> Anterior
+                </button>
+            </div>
+            
+            <div id="resultado" class="resultado">
+                <i class="fas fa-check-circle" style="color: var(--secondary); font-size: 40px; margin-bottom: 15px;"></i>
+                <div>Cotización Generada Exitosamente</div>
+                <div class="resultado-destacado" id="resultado-total">$0.00 USD</div>
+                <div style="font-size: 16px; font-weight: normal; margin-top: 10px;" id="resultado-info">
+                    La cotización ha sido procesada correctamente
+                </div>
+            </div>
+            
+            <div class="form-navigation" style="margin-top: 20px;" id="after-calculation">
+                <button class="btn-restart" onclick="reiniciarTodo()">
+                    <i class="fas fa-redo"></i> Nueva Cotización
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>© 2025 Cotizador Solar Profesional</p>
+        <p style="font-size: 12px; margin-top: 5px;">
+            Los precios mostrados son estimados y pueden variar según la ubicación y condiciones específicas del proyecto.
+        </p>
+    </div>
+
+    <script>
+        // Establecer fecha actual
+        document.getElementById('fecha-cotizacion').textContent = new Date().toLocaleDateString('es-ES');
+        
+        // Variables globales
+        let currentStep = 1;
+        let solucionesSeleccionadas = [];
+        let datosDimensionamiento = {
+            paneles: 0,
+            variador: 0,
+            bombaHP: 0,
+            tensionBomba: '220V',
+            potenciaFVReal: 0,
+            areaMinima: 0
+        };
+        
+        // PVOUT por departamento (promedios de Perú - kWh/kWp/día)
+        const pvoutData = {
+            "Amazonas": 4.2,
+            "Áncash": 5.1,
+            "Apurímac": 5.3,
+            "Arequipa": 6.2,
+            "Ayacucho": 5.0,
+            "Cajamarca": 4.8,
+            "Callao": 4.5,
+            "Cusco": 5.4,
+            "Huancavelica": 4.9,
+            "Huánuco": 4.7,
+            "Ica": 6.0,
+            "Junín": 4.6,
+            "La Libertad": 5.2,
+            "Lambayeque": 5.5,
+            "Lima": 4.4,
+            "Loreto": 3.8,
+            "Madre de Dios": 4.1,
+            "Moquegua": 6.3,
+            "Pasco": 4.3,
+            "Piura": 5.8,
+            "Puno": 5.6,
+            "San Martín": 4.0,
+            "Tacna": 6.4,
+            "Tumbes": 5.7,
+            "Ucayali": 3.9
+        };
+        
+        // Listas de inversores según el PDF
+        const INVERSORES_KW_ON = [3.8, 5, 7.6, 8, 9, 10, 11.4, 12, 15, 17, 20, 25, 30, 36, 40, 50, 55, 60, 80, 100, 110, 125, 150, 175, 200];
+        const INVERSORES_KW_OFF = [0.5, 1.2, 3, 5, 9, 10, 12, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70];
+        const VARIADORES_KW = [2.2, 3, 4, 5.5, 7.5, 11, 15, 18.5, 22, 30, 37, 45, 55, 75, 93, 110, 132];
+        
+        // Precios de inversores ON GRID según el PDF (con márgenes aplicados)
+        const preciosInversoresOnGrid = {
+            3.8: 738.41,
+            5: 900.78,
+            7.6: 1330.56,
+            8: 2734.94,
+            9: 3420.81,
+            10: 3787.33,
+            11.4: 3807.49,
+            12: 3827.65,
+            15: 3977.82,
+            17: 4058.40,
+            20: 4124.08,
+            25: 4156.92,
+            30: 4189.76,
+            36: 5711.21,
+            40: 5832.71,
+            50: 5954.22,
+            55: 6075.72,
+            60: 6197.22,
+            80: 6453.69,
+            100: 6430.57,
+            110: 6905.35,
+            125: 7380.13,
+            150: 8329.68,
+            175: 8969.25,
+            200: 9608.83
+        };
+        
+        // Datos para Perú
+        const departamentosPeru = {
+            "Amazonas": ["Bagua", "Bongará", "Chachapoyas", "Condorcanqui", "Luya", "Rodríguez de Mendoza", "Utcubamba"],
+            "Áncash": ["Aija", "Antonio Raymondi", "Asunción", "Bolognesi", "Carhuaz", "Carlos Fermín Fitzcarrald", "Casma", "Corongo", "Huaraz", "Huari", "Huarmey", "Huaylas", "Mariscal Luzuriaga", "Ocros", "Pallasca", "Pomabamba", "Recuay", "Santa", "Sihuas", "Yungay"],
+            "Apurímac": ["Abancay", "Andahuaylas", "Antabamba", "Aymaraes", "Chincheros", "Cotabambas", "Grau"],
+            "Arequipa": ["Arequipa", "Camaná", "Caravelí", "Castilla", "Caylloma", "Condesuyos", "Islay", "La Unión"],
+            "Ayacucho": ["Cangallo", "Huamanga", "Huanca Sancos", "Huanta", "La Mar", "Lucanas", "Parinacochas", "Paucar del Sara Sara", "Sucre", "Víctor Fajardo", "Vilcas Huamán"],
+            "Cajamarca": ["Cajabamba", "Cajamarca", "Celendín", "Chota", "Contumazá", "Cutervo", "Hualgayoc", "Jaén", "San Ignacio", "San Marcos", "San Miguel", "San Pablo", "Santa Cruz"],
+            "Callao": ["Callao", "Bellavista", "Carmen de la Legua Reynoso", "La Perla", "La Punta", "Ventanilla", "Mi Perú"],
+            "Cusco": ["Acomayo", "Anta", "Calca", "Canas", "Canchis", "Chumbivilcas", "Cusco", "Espinar", "La Convención", "Paruro", "Paucartambo", "Quispicanchi", "Urubamba"],
+            "Huancavelica": ["Acobamba", "Angaraes", "Castrovirreyna", "Churcampa", "Huancavelica", "Huaytará", "Tayacaja"],
+            "Huánuco": ["Ambo", "Dos de Mayo", "Huacaybamba", "Huamalíes", "Huánuco", "Lauricocha", "Marañón", "Pachitea", "Puerto Inca", "Yarowilca"],
+            "Ica": ["Chincha", "Ica", "Nazca", "Palpa", "Pisco"],
+            "Junín": ["Chanchamayo", "Chupaca", "Concepción", "Huancayo", "Jauja", "Junín", "Satipo", "Tarma", "Yauli"],
+            "La Libertad": ["Ascope", "Bolívar", "Chepén", "Gran Chimú", "Julcán", "Otuzco", "Pacasmayo", "Pataz", "Sánchez Carrión", "Santiago de Chuco", "Trujillo", "Virú"],
+            "Lambayeque": ["Chiclayo", "Ferreñafe", "Lambayeque"],
+            "Lima": ["Barranca", "Cajatambo", "Canta", "Cañete", "Huaral", "Huarochirí", "Huaura", "Lima", "Oyón", "Yauyos"],
+            "Loreto": ["Alto Amazonas", "Datem del Marañón", "Loreto", "Mariscal Ramón Castilla", "Maynas", "Putumayo", "Requena", "Ucayali"],
+            "Madre de Dios": ["Manu", "Tahuamanu", "Tambopata"],
+            "Moquegua": ["General Sánchez Cerro", "Ilo", "Mariscal Nieto"],
+            "Pasco": ["Daniel Alcides Carrión", "Oxapampa", "Pasco"],
+            "Piura": ["Ayabaca", "Huancabamba", "Morropón", "Paita", "Piura", "Sechura", "Sullana", "Talara"],
+            "Puno": ["Azángaro", "Carabaya", "Chucuito", "El Collao", "Huancané", "Lampa", "Melgar", "Moho", "Puno", "San Antonio de Putina", "San Román", "Sandia", "Yunguyo"],
+            "San Martín": ["Bellavista", "El Dorado", "Huallaga", "Lamas", "Mariscal Cáceres", "Moyobamba", "Picota", "Rioja", "San Martín", "Tocache"],
+            "Tacna": ["Candarave", "Jorge Basadre", "Tacna", "Tarata"],
+            "Tumbes": ["Contralmirante Villar", "Tumbes", "Zarumilla"],
+            "Ucayali": ["Atalaya", "Coronel Portillo", "Padre Abad", "Purús"]
+        };
+        
+        const tiposEstructuras = [
+            "Estructura para techo plano",
+            "Estructura para techo inclinado",
+            "Estructura para suelo",
+            "Estructura tracker (seguimiento solar)"
+        ];
+        
+        const zonasInstalacion = [
+            "Zona urbana",
+            "Zona rural",
+            "Zona industrial",
+            "Zona comercial",
+            "Zona residencial"
+        ];
+        
+        const curvasConsumo = [
+            "Residencial baja",
+            "Residencial media",
+            "Residencial alta",
+            "Comercial",
+            "Industrial"
+        ];
+        
+        const tensionesBomba = [
+            "220V",
+            "380V",
+            "440V",
+            "480V"
+        ];
+        
+        // Función para seleccionar/deseleccionar solución
+        function toggleSolucion(elemento, solucion) {
+            const checkbox = elemento.querySelector('input[type="checkbox"]');
+            
+            document.querySelectorAll('.solucion-checkbox').forEach(card => {
+                const otherCheckbox = card.querySelector('input[type="checkbox"]');
+                if (otherCheckbox !== checkbox) {
+                    otherCheckbox.checked = false;
+                    card.classList.remove('active');
+                }
+            });
+            
+            checkbox.checked = !checkbox.checked;
+            
+            if (checkbox.checked) {
+                elemento.classList.add('active');
+                solucionesSeleccionadas = [solucion];
+            } else {
+                elemento.classList.remove('active');
+                solucionesSeleccionadas = [];
+            }
+        }
+        
+        // Función para validar paso 1
+        function validarPaso1() {
+            const razonSocial = document.getElementById('razon-social').value;
+            const ruc = document.getElementById('ruc').value;
+            
+            if (!razonSocial.trim()) {
+                alert('Por favor ingrese la Razón Social');
+                return;
+            }
+            
+            if (!ruc.trim() || ruc.length !== 11) {
+                alert('Por favor ingrese un RUC válido (11 dígitos)');
+                return;
+            }
+            
+            if (solucionesSeleccionadas.length === 0) {
+                alert('Por favor seleccione un Tipo de Solución');
+                return;
+            }
+            
+            // Actualizar resumen
+            document.getElementById('res-cliente').textContent = razonSocial;
+            document.getElementById('res-ruc').textContent = ruc;
+            document.getElementById('res-tipo-solucion').textContent = solucionesSeleccionadas.join(', ');
+            
+            // Configurar campos de pre-dimensionamiento según la solución seleccionada
+            configurarPreDimensionamiento();
+            
+            // Ir al paso 2
+            nextStep(2);
+        }
+        
+        // Función para configurar pre-dimensionamiento
+        function configurarPreDimensionamiento() {
+            const container = document.getElementById('campos-pre-dimensionamiento');
+            const solucion = solucionesSeleccionadas[0];
+            let html = '';
+            
+            html += `<h3 style="color: var(--primary-dark); margin-top: 0;">${solucion}</h3>`;
+            
+            switch(solucion) {
+                case 'SFV ON GRID':
+                    html += `
+                        <div style="text-align: center; margin: 25px 0 15px; padding: 12px; background: var(--primary-dark); color: white; border-radius: 8px; font-weight: 700; font-size: 16px; letter-spacing: 0.5px;">DATOS DE ENTRADA</div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px;">
+                            <div>
+                                <label>DEPARTAMENTO</label>
+                                <select id="departamento-on" onchange="cargarProvincias('on'); actualizarPVOUT('on');" required>
+                                    <option value="">Seleccione departamento</option>
+                                    ${Object.keys(departamentosPeru).map(d => `<option value="${d}">${d}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <label>PROVINCIA</label>
+                                <select id="provincia-on" required>
+                                    <option value="">Seleccione provincia</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label>CONSUMO MENSUAL (kWh)</label>
+                                <input type="number" id="consumo-mensual" min="100" value="500" placeholder="Ej: 500 kWh" step="10" required>
+                            </div>
+                            <div>
+                                <label>POTENCIA CONTRATADA (kW)</label>
+                                <input type="number" id="potencia-contratada" min="1" value="5" placeholder="Ej: 5 kW" step="0.1" required>
+                            </div>
+                            <div>
+                                <label>TIPO DE ESTRUCTURA</label>
+                                <select id="estructura-on" required>
+                                    <option value="">Seleccione tipo de estructura</option>
+                                    ${tiposEstructuras.map(t => `<option value="${t}">${t}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <label>ZONA DE INSTALACIÓN</label>
+                                <select id="zona-on" required>
+                                    <option value="">Seleccione zona de instalación</option>
+                                    ${zonasInstalacion.map(z => `<option value="${z}">${z}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <label>PVOUT (kWh/kWp/día)</label>
+                                <input type="number" id="pvout-on" min="3" max="7" value="4.5" step="0.1" readonly style="background-color: #e9ecef;">
+                                <small style="color: var(--text-light);">Valor automático según departamento</small>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'SFV OFF GRID':
+                    html += `
+                        <div style="text-align: center; margin: 25px 0 15px; padding: 12px; background: var(--primary-dark); color: white; border-radius: 8px; font-weight: 700; font-size: 16px; letter-spacing: 0.5px;">DATOS DE ENTRADA</div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px;">
+                            <div>
+                                <label>DEPARTAMENTO</label>
+                                <select id="departamento-off" onchange="cargarProvincias('off'); actualizarPVOUT('off');" required>
+                                    <option value="">Seleccione departamento</option>
+                                    ${Object.keys(departamentosPeru).map(d => `<option value="${d}">${d}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <label>PROVINCIA</label>
+                                <select id="provincia-off" required>
+                                    <option value="">Seleccione provincia</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label>CONSUMO DIARIO (kWh/día)</label>
+                                <input type="number" id="consumo-diario" min="1" value="10" placeholder="Ej: 10 kWh/día" step="0.5" required>
+                            </div>
+                            <div>
+                                <label>% USO DIRECTO (DOD Teórico)</label>
+                                <input type="number" id="dod-teorico" min="10" max="100" value="80" placeholder="Ej: 80%" step="5" required>
+                                <small style="color: var(--text-light);">Porcentaje de descarga profunda de baterías</small>
+                            </div>
+                            <div>
+                                <label>TIPO DE ESTRUCTURA</label>
+                                <select id="estructura-off" required>
+                                    <option value="">Seleccione tipo de estructura</option>
+                                    ${tiposEstructuras.map(t => `<option value="${t}">${t}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <label>ZONA DE INSTALACIÓN</label>
+                                <select id="zona-off" required>
+                                    <option value="">Seleccione zona de instalación</option>
+                                    ${zonasInstalacion.map(z => `<option value="${z}">${z}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <label>PVOUT (kWh/kWp/día)</label>
+                                <input type="number" id="pvout-off" min="3" max="7" value="4.5" step="0.1" readonly style="background-color: #e9ecef;">
+                                <small style="color: var(--text-light);">Valor automático según departamento</small>
+                            </div>
+                        </div>
+                    `;
+                    break;
+                    
+                case 'BOMBEO SOLAR':
+                    html += `
+                        <div style="text-align: center; margin: 25px 0 15px; padding: 12px; background: var(--primary-dark); color: white; border-radius: 8px; font-weight: 700; font-size: 16px; letter-spacing: 0.5px;">DATOS DE ENTRADA</div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px;">
+                            <div>
+                                <label>DEPARTAMENTO</label>
+                                <select id="departamento-bombeo" onchange="cargarProvincias('bombeo'); actualizarPVOUT('bombeo');" required>
+                                    <option value="">Seleccione departamento</option>
+                                    ${Object.keys(departamentosPeru).map(d => `<option value="${d}">${d}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <label>PROVINCIA</label>
+                                <select id="provincia-bombeo" required>
+                                    <option value="">Seleccione provincia</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label>POTENCIA DE BOMBA (HP)</label>
+                                <input type="number" id="potencia-bomba" min="0.5" value="5" placeholder="Ej: 5 HP" step="0.1" required>
+                            </div>
+                            <div>
+                                <label>TENSIÓN DE LA BOMBA</label>
+                                <select id="tension-bomba" required>
+                                    <option value="">Seleccione tensión</option>
+                                    ${tensionesBomba.map(t => `<option value="${t}">${t}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <label>HORAS DE RIEGO (horas/día)</label>
+                                <input type="number" id="horas-riego" min="1" max="24" value="6" placeholder="Ej: 6 horas" step="0.5" required>
+                            </div>
+                            <div>
+                                <label>TIPO DE ESTRUCTURA</label>
+                                <select id="estructura-bombeo" required>
+                                    <option value="">Seleccione tipo de estructura</option>
+                                    ${tiposEstructuras.map(t => `<option value="${t}">${t}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <label>ZONA DE INSTALACIÓN</label>
+                                <select id="zona-bombeo" required>
+                                    <option value="">Seleccione zona de instalación</option>
+                                    ${zonasInstalacion.map(z => `<option value="${z}">${z}</option>`).join('')}
+                                </select>
+                            </div>
+                            <div>
+                                <label>PVOUT (kWh/kWp/día)</label>
+                                <input type="number" id="pvout-bombeo" min="3" max="7" value="4.5" step="0.1" readonly style="background-color: #e9ecef;">
+                                <small style="color: var(--text-light);">Valor automático según departamento</small>
+                            </div>
+                        </div>
+                    `;
+                    break;
+            }
+            
+            container.innerHTML = html;
+        }
+        
+        // Función para cargar provincias
+        function cargarProvincias(tipo) {
+            const selectDepartamento = document.getElementById(`departamento-${tipo}`);
+            const selectProvincia = document.getElementById(`provincia-${tipo}`);
+            
+            const departamento = selectDepartamento.value;
+            
+            selectProvincia.innerHTML = '<option value="">Seleccione provincia</option>';
+            
+            if (departamento && departamentosPeru[departamento]) {
+                departamentosPeru[departamento].forEach(provincia => {
+                    selectProvincia.innerHTML += `<option value="${provincia}">${provincia}</option>`;
+                });
+            }
+        }
+        
+        // Función para actualizar PVOUT según departamento
+        function actualizarPVOUT(tipo) {
+            const selectDepartamento = document.getElementById(`departamento-${tipo}`);
+            const inputPVOUT = document.getElementById(`pvout-${tipo}`);
+            
+            const departamento = selectDepartamento.value;
+            
+            if (departamento && pvoutData[departamento]) {
+                inputPVOUT.value = pvoutData[departamento];
+            } else {
+                inputPVOUT.value = 4.5; // Valor por defecto
+            }
+        }
+        
+        // Función para validar paso 2
+        function validarPaso2() {
+            const solucion = solucionesSeleccionadas[0];
+            let valido = true;
+            
+            switch(solucion) {
+                case 'SFV ON GRID':
+                    const deptoOn = document.getElementById('departamento-on')?.value;
+                    const provOn = document.getElementById('provincia-on')?.value;
+                    const consumoMensual = document.getElementById('consumo-mensual')?.value;
+                    
+                    if (!deptoOn || !provOn || !consumoMensual) {
+                        alert('Para SFV ON GRID, complete todos los campos requeridos');
+                        valido = false;
+                    }
+                    break;
+                    
+                case 'SFV OFF GRID':
+                    const deptoOff = document.getElementById('departamento-off')?.value;
+                    const provOff = document.getElementById('provincia-off')?.value;
+                    const consumoDiario = document.getElementById('consumo-diario')?.value;
+                    
+                    if (!deptoOff || !provOff || !consumoDiario) {
+                        alert('Para SFV OFF GRID, complete todos los campos requeridos');
+                        valido = false;
+                    }
+                    break;
+                    
+                case 'BOMBEO SOLAR':
+                    const deptoBombeo = document.getElementById('departamento-bombeo')?.value;
+                    const provBombeo = document.getElementById('provincia-bombeo')?.value;
+                    const potenciaBomba = document.getElementById('potencia-bomba')?.value;
+                    
+                    if (!deptoBombeo || !provBombeo || !potenciaBomba) {
+                        alert('Para BOMBEO SOLAR, complete todos los campos requeridos');
+                        valido = false;
+                    }
+                    break;
+            }
+            
+            if (valido) {
+                // Calcular dimensionamiento según fórmulas del PDF
+                calcularDimensionamientoProfesional();
+                // Actualizar resumen
+                actualizarResumenPreDimensionamiento();
+                // Generar tabla de presupuesto dinámica
+                generarTablaPresupuestoProfesional();
+                nextStep(3);
+            }
+        }
+        
+        // Función: Calcular dimensionamiento profesional según PDF
+        function calcularDimensionamientoProfesional() {
+            const solucion = solucionesSeleccionadas[0];
+            const grid = document.getElementById('grid-dimensionamiento');
+            const seccionTecnicos = document.getElementById('datos-tecnicos-seccion');
+            const contenidoTecnicos = document.getElementById('datos-tecnicos-contenido');
+            
+            seccionTecnicos.style.display = 'block';
+            
+            let panelesCalculados = 0;
+            let potenciaFVReal = 0;
+            let potenciaInversor = 0;
+            let areaMinima = 0;
+            let nBaterias = 0;
+            let energiaBaterias = 0;
+            let potenciaVariador = 0;
+            let potenciaBombaHP = 0;
+            let tensionBomba = '';
+            
+            switch(solucion) {
+                case 'SFV ON GRID':
+                    // Obtener valores de entrada
+                    const consumoMensual = parseFloat(document.getElementById('consumo-mensual').value);
+                    const potenciaContratada = parseFloat(document.getElementById('potencia-contratada').value);
+                    const pvoutOn = parseFloat(document.getElementById('pvout-on').value);
+                    
+                    // Cálculos según fórmulas del PDF
+                    const pFV1 = (consumoMensual / 30) / (pvoutOn * 0.75);
+                    const pFV2 = 0.8 * potenciaContratada;
+                    const potFVF = Math.min(pFV1, pFV2);
+                    
+                    panelesCalculados = Math.ceil(potFVF / 0.605);
+                    potenciaFVReal = panelesCalculados * 0.605;
+                    
+                    // Calcular inversor
+                    potenciaInversor = INVERSORES_KW_ON.find(p => p >= potenciaFVReal) || INVERSORES_KW_ON[INVERSORES_KW_ON.length - 1];
+                    
+                    // Calcular área mínima
+                    areaMinima = Math.ceil(panelesCalculados * 2.7);
+                    
+                    break;
+                    
+                case 'SFV OFF GRID':
+                    // Obtener valores de entrada
+                    const consumoDiario = parseFloat(document.getElementById('consumo-diario').value);
+                    const dodTeorico = parseFloat(document.getElementById('dod-teorico').value) / 100;
+                    const pvoutOff = parseFloat(document.getElementById('pvout-off').value);
+                    
+                    // Cálculos según fórmulas del PDF
+                    const potFVFOff = consumoDiario / (pvoutOff * 0.85);
+                    
+                    panelesCalculados = Math.ceil(potFVFOff / 0.605);
+                    potenciaFVReal = panelesCalculados * 0.605;
+                    
+                    // Calcular baterías
+                    const amperajeSistema = (consumoDiario * dodTeorico) / (48 * 0.95 * 0.98 * 0.98);
+                    nBaterias = Math.ceil(amperajeSistema / 100);
+                    energiaBaterias = nBaterias * 100;
+                    
+                    // Calcular inversor
+                    potenciaInversor = INVERSORES_KW_OFF.find(p => p >= potenciaFVReal) || INVERSORES_KW_OFF[INVERSORES_KW_OFF.length - 1];
+                    
+                    // Calcular área mínima
+                    areaMinima = Math.ceil(panelesCalculados * 2.7);
+                    
+                    break;
+                    
+                case 'BOMBEO SOLAR':
+                    // Obtener valores de entrada
+                    potenciaBombaHP = parseFloat(document.getElementById('potencia-bomba').value);
+                    tensionBomba = document.getElementById('tension-bomba').value;
+                    const horasRiego = parseFloat(document.getElementById('horas-riego').value);
+                    const pvoutBombeo = parseFloat(document.getElementById('pvout-bombeo').value);
+                    
+                    // Cálculos según fórmulas del PDF
+                    const potKW = (potenciaBombaHP * 0.746) / 0.8;
+                    const potFV1Bombeo = 1.15 * potKW;
+                    const potFV2Bombeo = (potKW * horasRiego) / (pvoutBombeo * 0.75);
+                    const potFVFBombeo = Math.max(potFV1Bombeo, potFV2Bombeo);
+                    
+                    panelesCalculados = Math.ceil(potFVFBombeo / 0.605);
+                    potenciaFVReal = panelesCalculados * 0.605;
+                    
+                    // Calcular variador
+                    potenciaVariador = VARIADORES_KW.find(p => p >= potKW) || VARIADORES_KW[VARIADORES_KW.length - 1];
+                    
+                    // Calcular área mínima
+                    areaMinima = Math.ceil(panelesCalculados * 2.7);
+                    
+                    break;
+            }
+            
+            // Guardar datos para uso posterior
+            datosDimensionamiento.paneles = panelesCalculados;
+            datosDimensionamiento.potenciaFVReal = potenciaFVReal;
+            datosDimensionamiento.areaMinima = areaMinima;
+            
+            // HTML para dimensionamiento simplificado
+            let html = '';
+            
+            if (solucion === 'SFV ON GRID') {
+                html = `
+                    <div class="dimension-item">
+                        <div class="dimension-icon">
+                            <i class="fas fa-solar-panel"></i>
+                        </div>
+                        <div class="dimension-valor">
+                            ${panelesCalculados}
+                        </div>
+                        <div class="dimension-label">Número de Paneles</div>
+                        <div class="dimension-subtext">${potenciaFVReal.toFixed(2)} kWp</div>
+                    </div>
+                    
+                    <div class="dimension-item">
+                        <div class="dimension-icon">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <div class="dimension-valor">
+                            ${potenciaInversor} kW
+                        </div>
+                        <div class="dimension-label">Inversor ON GRID</div>
+                        <div class="dimension-subtext">Potencia máxima</div>
+                    </div>
+                    
+                    <div class="dimension-item">
+                        <div class="dimension-icon">
+                            <i class="fas fa-th-large"></i>
+                        </div>
+                        <div class="dimension-valor">
+                            ${areaMinima} m²
+                        </div>
+                        <div class="dimension-label">Área Mínima</div>
+                        <div class="dimension-subtext">Superficie requerida</div>
+                    </div>
+                `;
+            } else if (solucion === 'SFV OFF GRID') {
+                html = `
+                    <div class="dimension-item">
+                        <div class="dimension-icon">
+                            <i class="fas fa-solar-panel"></i>
+                        </div>
+                        <div class="dimension-valor">
+                            ${panelesCalculados}
+                        </div>
+                        <div class="dimension-label">Número de Paneles</div>
+                        <div class="dimension-subtext">${potenciaFVReal.toFixed(2)} kWp</div>
+                    </div>
+                    
+                    <div class="dimension-item">
+                        <div class="dimension-icon">
+                            <i class="fas fa-car-battery"></i>
+                        </div>
+                        <div class="dimension-valor">
+                            ${nBaterias}
+                        </div>
+                        <div class="dimension-label">Baterías 100Ah</div>
+                        <div class="dimension-subtext">${energiaBaterias} Ah total</div>
+                    </div>
+                    
+                    <div class="dimension-item">
+                        <div class="dimension-icon">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <div class="dimension-valor">
+                            ${potenciaInversor} kW
+                        </div>
+                        <div class="dimension-label">Inversor OFF GRID</div>
+                        <div class="dimension-subtext">Sistema aislado</div>
+                    </div>
+                `;
+            } else if (solucion === 'BOMBEO SOLAR') {
+                html = `
+                    <div class="dimension-item">
+                        <div class="dimension-icon">
+                            <i class="fas fa-solar-panel"></i>
+                        </div>
+                        <div class="dimension-valor">
+                            ${panelesCalculados}
+                        </div>
+                        <div class="dimension-label">Número de Paneles</div>
+                        <div class="dimension-subtext">${potenciaFVReal.toFixed(2)} kWp</div>
+                    </div>
+                    
+                    <div class="dimension-item">
+                        <div class="dimension-icon">
+                            <i class="fas fa-tachometer-alt"></i>
+                        </div>
+                        <div class="dimension-valor">
+                            ${potenciaVariador} kW
+                        </div>
+                        <div class="dimension-label">Variador Solar</div>
+                        <div class="dimension-subtext">Control de bomba</div>
+                    </div>
+                    
+                    <div class="dimension-item">
+                        <div class="dimension-icon">
+                            <i class="fas fa-tint"></i>
+                        </div>
+                        <div class="dimension-valor">
+                            ${potenciaBombaHP} HP
+                        </div>
+                        <div class="dimension-label">Potencia Bomba</div>
+                        <div class="dimension-subtext">${tensionBomba}</div>
+                    </div>
+                `;
+            }
+            
+            // HTML para datos técnicos detallados
+            let datosTecnicosHTML = `
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <h3 style="color: var(--primary-dark); margin: 0;">
+                        ${solucion} - Especificaciones Técnicas
+                    </h3>
+                    <p style="color: var(--text-light); margin-top: 5px;">Resumen detallado del sistema dimensionado</p>
+                </div>
+                
+                <div class="datos-grid">
+                    <div class="dato-tecnico-item">
+                        <div class="dato-tecnico-label">Número de paneles</div>
+                        <div class="dato-tecnico-valor">${panelesCalculados}</div>
+                    </div>
+                    <div class="dato-tecnico-item">
+                        <div class="dato-tecnico-label">Potencia total instalada</div>
+                        <div class="dato-tecnico-valor">${potenciaFVReal.toFixed(2)} kWp</div>
+                    </div>
+            `;
+            
+            if (solucion === 'SFV ON GRID') {
+                datosTecnicosHTML += `
+                    <div class="dato-tecnico-item">
+                        <div class="dato-tecnico-label">Potencia del inversor</div>
+                        <div class="dato-tecnico-valor">${potenciaInversor} kW</div>
+                    </div>
+                    <div class="dato-tecnico-item">
+                        <div class="dato-tecnico-label">Tipo de instalación</div>
+                        <div class="dato-tecnico-valor">Conectado a la red</div>
+                    </div>
+                `;
+            } else if (solucion === 'SFV OFF GRID') {
+                datosTecnicosHTML += `
+                    <div class="dato-tecnico-item">
+                        <div class="dato-tecnico-label">Número de baterías</div>
+                        <div class="dato-tecnico-valor">${nBaterias} unidades</div>
+                    </div>
+                    <div class="dato-tecnico-item">
+                        <div class="dato-tecnico-label">Energía almacenada</div>
+                        <div class="dato-tecnico-valor">${energiaBaterias} Ah (${(energiaBaterias * 48 / 1000).toFixed(1)} kWh)</div>
+                    </div>
+                    <div class="dato-tecnico-item">
+                        <div class="dato-tecnico-label">Potencia del inversor</div>
+                        <div class="dato-tecnico-valor">${potenciaInversor} kW</div>
+                    </div>
+                `;
+            } else if (solucion === 'BOMBEO SOLAR') {
+                datosTecnicosHTML += `
+                    <div class="dato-tecnico-item">
+                        <div class="dato-tecnico-label">Potencia del variador</div>
+                        <div class="dato-tecnico-valor">${potenciaVariador} kW</div>
+                    </div>
+                    <div class="dato-tecnico-item">
+                        <div class="dato-tecnico-label">Potencia de la bomba</div>
+                        <div class="dato-tecnico-valor">${potenciaBombaHP} HP (${(potenciaBombaHP * 0.746).toFixed(1)} kW)</div>
+                    </div>
+                    <div class="dato-tecnico-item">
+                        <div class="dato-tecnico-label">Tensión de operación</div>
+                        <div class="dato-tecnico-valor">${tensionBomba}</div>
+                    </div>
+                `;
+            }
+            
+            datosTecnicosHTML += `
+                    <div class="dato-tecnico-item">
+                        <div class="dato-tecnico-label">Área mínima requerida</div>
+                        <div class="dato-tecnico-valor">${areaMinima} m²</div>
+                    </div>
+                    <div class="dato-tecnico-item">
+                        <div class="dato-tecnico-label">Tipo de estructura</div>
+                        <div class="dato-tecnico-valor">${document.getElementById(`estructura-${solucion === 'SFV ON GRID' ? 'on' : solucion === 'SFV OFF GRID' ? 'off' : 'bombeo'}`)?.value || 'No especificado'}</div>
+                    </div>
+                </div>
+            `;
+            
+            // Actualizar área mínima en resumen
+            document.getElementById('res-area-minima').textContent = `${areaMinima} m²`;
+            
+            grid.innerHTML = html;
+            contenidoTecnicos.innerHTML = datosTecnicosHTML;
+        }
+        
+        // FUNCIÓN PRINCIPAL: Generar tabla de presupuesto profesional según PDF
+        function generarTablaPresupuestoProfesional() {
+            const solucion = solucionesSeleccionadas[0];
+            const cuerpo = document.getElementById('cuerpo-presupuesto');
+            const tituloProyecto = document.getElementById('titulo-proyecto');
+            
+            // Actualizar título del proyecto
+            tituloProyecto.textContent = solucion;
+            
+            // Obtener datos de dimensionamiento
+            const nPaneles = datosDimensionamiento.paneles;
+            const potenciaFVReal = datosDimensionamiento.potenciaFVReal;
+            
+            let html = '';
+            
+            switch(solucion) {
+                case 'SFV ON GRID':
+                    // Calcular potencia del inversor para ON GRID
+                    const potenciaInversorOn = INVERSORES_KW_ON.find(p => p >= potenciaFVReal) || INVERSORES_KW_ON[INVERSORES_KW_ON.length - 1];
+                    const precioInversor = preciosInversoresOnGrid[potenciaInversorOn] || 0;
+                    
+                    // Calcular según fórmulas del PDF
+                    const precioPaneles = 102 * nPaneles;
+                    const precioTablero = 210 + nPaneles * 8.18;
+                    const precioEstructura = 47.50 * nPaneles;
+                    const precioInstalacionPaneles = 6.27 * nPaneles;
+                    const precioInstalacionInversor = 112.11;
+                    const precioInstalacionEstructuras = 1.64 * nPaneles;
+                    const precioTransporte = 150.60;
+                    const precioViaticos = 100.30;
+                    const precioPuestaMarcha = 107;
+                    
+                    html = `
+                        <!-- SU MINISTRO DE SISTEMA FOTOVOLTAICO -->
+                        <tr class="item-total">
+                            <td class="codigo">01</td>
+                            <td class="descripcion">SUMINISTRO DE SISTEMA FOTOVOLTAICO</td>
+                            <td class="cantidad"></td>
+                            <td class="precio-unitario"></td>
+                            <td class="precio-total">$${(precioPaneles + precioInversor + precioTablero + precioEstructura).toFixed(2)}</td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="codigo">01.01</td>
+                            <td class="descripcion">PANELES SOLARES (${nPaneles} unidades)</td>
+                            <td class="cantidad">${nPaneles}</td>
+                            <td class="precio-unitario">$102.00</td>
+                            <td class="precio-total">$${precioPaneles.toFixed(2)}</td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="codigo">01.02</td>
+                            <td class="descripcion">INVERSOR ON GRID ${potenciaInversorOn} kW</td>
+                            <td class="cantidad">1</td>
+                            <td class="precio-unitario">$${precioInversor.toFixed(2)}</td>
+                            <td class="precio-total">$${precioInversor.toFixed(2)}</td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="codigo">01.03</td>
+                            <td class="descripcion">TABLERO DE PROTECCIONES</td>
+                            <td class="cantidad">1</td>
+                            <td class="precio-unitario">$${precioTablero.toFixed(2)}</td>
+                            <td class="precio-total">$${precioTablero.toFixed(2)}</td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="codigo">01.04</td>
+                            <td class="descripcion">ESTRUCTURA</td>
+                            <td class="cantidad">${nPaneles}</td>
+                            <td class="precio-unitario">$47.50</td>
+                            <td class="precio-total">$${precioEstructura.toFixed(2)}</td>
+                        </tr>
+                        
+                        <!-- INSTALACIÓN DE SISTEMA FOTOVOLTAICO -->
+                        <tr class="item-total">
+                            <td class="codigo">02</td>
+                            <td class="descripcion">INSTALACIÓN DE SISTEMA FOTOVOLTAICO</td>
+                            <td class="cantidad"></td>
+                            <td class="precio-unitario"></td>
+                            <td class="precio-total">$${(precioInstalacionPaneles + precioInstalacionInversor + precioInstalacionEstructuras).toFixed(2)}</td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="codigo">02.01</td>
+                            <td class="descripcion">INSTALACIÓN DE PANELES</td>
+                            <td class="cantidad">${nPaneles}</td>
+                            <td class="precio-unitario">$6.27</td>
+                            <td class="precio-total">$${precioInstalacionPaneles.toFixed(2)}</td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="codigo">02.02</td>
+                            <td class="descripcion">INSTALACIÓN DE INVERSOR + TABLERO</td>
+                            <td class="cantidad">1</td>
+                            <td class="precio-unitario">$112.11</td>
+                            <td class="precio-total">$${precioInstalacionInversor.toFixed(2)}</td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="codigo">02.03</td>
+                            <td class="descripcion">INSTALACIÓN DE ESTRUCTURAS</td>
+                            <td class="cantidad">${nPaneles}</td>
+                            <td class="precio-unitario">$1.64</td>
+                            <td class="precio-total">$${precioInstalacionEstructuras.toFixed(2)}</td>
+                        </tr>
+                        
+                        <!-- OTROS GASTOS -->
+                        <tr class="item-total">
+                            <td class="codigo">03</td>
+                            <td class="descripcion">OTROS GASTOS</td>
+                            <td class="cantidad"></td>
+                            <td class="precio-unitario"></td>
+                            <td class="precio-total">$${(precioTransporte + precioViaticos + precioPuestaMarcha).toFixed(2)}</td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="codigo">03.01</td>
+                            <td class="descripcion">TRANSPORTE</td>
+                            <td class="cantidad">1</td>
+                            <td class="precio-unitario">$150.60</td>
+                            <td class="precio-total">$${precioTransporte.toFixed(2)}</td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="codigo">03.02</td>
+                            <td class="descripcion">VIÁTICOS</td>
+                            <td class="cantidad">1</td>
+                            <td class="precio-unitario">$100.30</td>
+                            <td class="precio-total">$${precioViaticos.toFixed(2)}</td>
+                        </tr>
+                        
+                        <tr>
+                            <td class="codigo">03.03</td>
+                            <td class="descripcion">PUESTA EN MARCHA</td>
+                            <td class="cantidad">1</td>
+                            <td class="precio-unitario">$107.00</td>
+                            <td class="precio-total">$${precioPuestaMarcha.toFixed(2)}</td>
+                        </tr>
+                        
+                        <!-- Subtotales finales -->
+                        <tr class="item-subtotal">
+                            <td class="codigo" colspan="4">SUBTOTAL</td>
+                            <td class="precio-total" id="subtotal-general">
+                                $${(precioPaneles + precioInversor + precioTablero + precioEstructura + 
+                                     precioInstalacionPaneles + precioInstalacionInversor + precioInstalacionEstructuras + 
+                                     precioTransporte + precioViaticos + precioPuestaMarcha).toFixed(2)}
+                            </td>
+                        </tr>
+                        
+                        <tr class="item-subtotal">
+                            <td class="codigo" colspan="4">IGV 18%</td>
+                            <td class="precio-total" id="igv">
+                                $${((precioPaneles + precioInversor + precioTablero + precioEstructura + 
+                                     precioInstalacionPaneles + precioInstalacionInversor + precioInstalacionEstructuras + 
+                                     precioTransporte + precioViaticos + precioPuestaMarcha) * 0.18).toFixed(2)}
+                            </td>
+                        </tr>
+                        
+                        <tr class="total-final">
+                            <td class="codigo" colspan="4">TOTAL PRESUPUESTO</td>
+                            <td class="precio-total" id="total-presupuesto">
+                                $${((precioPaneles + precioInversor + precioTablero + precioEstructura + 
+                                     precioInstalacionPaneles + precioInstalacionInversor + precioInstalacionEstructuras + 
+                                     precioTransporte + precioViaticos + precioPuestaMarcha) * 1.18).toFixed(2)}
+                            </td>
+                        </tr>
+                    `;
+                    break;
+                    
+                case 'SFV OFF GRID':
+                    // Para OFF GRID - simplificado por ahora
+                    html = `
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 40px; color: var(--text-light);">
+                                Cálculo de presupuesto para OFF GRID en desarrollo<br>
+                                <small>Basado en las fórmulas técnicas del documento proporcionado</small>
+                            </td>
+                        </tr>
+                    `;
+                    break;
+                    
+                case 'BOMBEO SOLAR':
+                    // Para BOMBEO SOLAR - simplificado por ahora
+                    html = `
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 40px; color: var(--text-light);">
+                                Cálculo de presupuesto para BOMBEO SOLAR en desarrollo<br>
+                                <small>Basado en las fórmulas técnicas del documento proporcionado</small>
+                            </td>
+                        </tr>
+                    `;
+                    break;
+                    
+                default:
+                    html = '<tr><td colspan="5" style="text-align: center; padding: 40px; color: var(--text-light);">Seleccione un tipo de proyecto</td></tr>';
+            }
+            
+            cuerpo.innerHTML = html;
+            
+            // Guardar el total para uso posterior si es ON GRID
+            if (solucion === 'SFV ON GRID') {
+                const subtotalGeneral = parseFloat(document.getElementById('subtotal-general')?.textContent.replace('$', '').replace(',', '') || 0);
+                const igv = subtotalGeneral * 0.18;
+                const totalPresupuesto = subtotalGeneral + igv;
+                window.totalPresupuestoCalculado = totalPresupuesto;
+            } else {
+                window.totalPresupuestoCalculado = 0;
+            }
+        }
+        
+        // Función para generar cotización (se ejecuta al hacer clic en el botón)
+        function generarCotizacion() {
+            // Mostrar el resultado usando el total ya calculado
+            mostrarResultadoCotizacion(window.totalPresupuestoCalculado || 0);
+        }
+        
+        // Función para mostrar resultado de la cotización
+        function mostrarResultadoCotizacion(totalPresupuesto) {
+            const resultado = document.getElementById('resultado');
+            const resultadoTotal = document.getElementById('resultado-total');
+            const resultadoInfo = document.getElementById('resultado-info');
+            
+            const cliente = document.getElementById('res-cliente').textContent;
+            const ruc = document.getElementById('res-ruc').textContent;
+            const solucion = document.getElementById('res-tipo-solucion').textContent;
+            const areaMinima = document.getElementById('res-area-minima').textContent;
+            
+            resultadoInfo.innerHTML = `
+                <div style="text-align: left; display: inline-block;">
+                    <strong>Cliente:</strong> ${cliente}<br>
+                    <strong>RUC:</strong> ${ruc}<br>
+                    <strong>Solución:</strong> ${solucion}<br>
+                    <strong>Área mínima:</strong> ${areaMinima}<br>
+                    <strong>Fecha:</strong> ${new Date().toLocaleDateString('es-ES')}
+                </div>
+            `;
+            
+            resultado.style.display = 'block';
+            resultadoTotal.textContent = `$${totalPresupuesto.toFixed(2)} USD`;
+            
+            document.getElementById('after-calculation').style.display = 'flex';
+            resultado.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Función para actualizar resumen de pre-dimensionamiento
+        function actualizarResumenPreDimensionamiento() {
+            const solucion = solucionesSeleccionadas[0];
+            let ubicacion = 'No especificado';
+            
+            switch(solucion) {
+                case 'SFV ON GRID':
+                    const deptoOn = document.getElementById('departamento-on')?.value || 'No especificado';
+                    const provOn = document.getElementById('provincia-on')?.value || 'No especificado';
+                    ubicacion = `${deptoOn}, ${provOn}`;
+                    break;
+                    
+                case 'SFV OFF GRID':
+                    const deptoOff = document.getElementById('departamento-off')?.value || 'No especificado';
+                    const provOff = document.getElementById('provincia-off')?.value || 'No especificado';
+                    ubicacion = `${deptoOff}, ${provOff}`;
+                    break;
+                    
+                case 'BOMBEO SOLAR':
+                    const deptoBombeo = document.getElementById('departamento-bombeo')?.value || 'No especificado';
+                    const provBombeo = document.getElementById('provincia-bombeo')?.value || 'No especificado';
+                    ubicacion = `${deptoBombeo}, ${provBombeo}`;
+                    break;
+            }
+            
+            document.getElementById('res-ubicacion').textContent = ubicacion;
+        }
+        
+        // Función para navegar entre pasos
+        function nextStep(step) {
+            document.querySelectorAll('.form-step').forEach(stepEl => {
+                stepEl.classList.remove('active');
+            });
+            
+            document.getElementById(`step${step}`).classList.add('active');
+            
+            document.querySelectorAll('.step').forEach(stepEl => {
+                stepEl.classList.remove('active', 'completed');
+                const stepNum = parseInt(stepEl.dataset.step);
+                
+                if (stepNum < step) {
+                    stepEl.classList.add('completed');
+                } else if (stepNum === step) {
+                    stepEl.classList.add('active');
+                }
+            });
+            
+            currentStep = step;
+        }
+        
+        function prevStep(step) {
+            nextStep(step);
+        }
+        
+        // Función para reiniciar todo
+        function reiniciarTodo() {
+            // Reiniciar paso 1
+            document.getElementById('razon-social').value = '';
+            document.getElementById('ruc').value = '';
+            
+            // Reiniciar selección de solución
+            document.querySelectorAll('.solucion-checkbox').forEach(card => {
+                card.classList.remove('active');
+                const checkbox = card.querySelector('input[type="checkbox"]');
+                checkbox.checked = false;
+            });
+            solucionesSeleccionadas = [];
+            
+            // Reiniciar paso 2
+            document.getElementById('campos-pre-dimensionamiento').innerHTML = '';
+            
+            // Reiniciar paso 3
+            document.getElementById('datos-tecnicos-seccion').style.display = 'none';
+            document.getElementById('resultado').style.display = 'none';
+            document.getElementById('after-calculation').style.display = 'none';
+            document.getElementById('titulo-proyecto').textContent = 'Seleccione Tipo de Proyecto';
+            
+            // Reiniciar datos de dimensionamiento
+            datosDimensionamiento = {
+                paneles: 0,
+                variador: 0,
+                bombaHP: 0,
+                tensionBomba: '220V',
+                potenciaFVReal: 0,
+                areaMinima: 0
+            };
+            
+            // Reiniciar resumen
+            document.getElementById('res-cliente').textContent = 'No especificado';
+            document.getElementById('res-ruc').textContent = 'No especificado';
+            document.getElementById('res-tipo-solucion').textContent = 'No seleccionado';
+            document.getElementById('res-area-minima').textContent = '0 m²';
+            document.getElementById('res-ubicacion').textContent = 'No especificado';
+            
+            // Reiniciar tabla de presupuesto
+            document.getElementById('cuerpo-presupuesto').innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 40px; color: var(--text-light);">Seleccione un tipo de proyecto</td></tr>';
+            
+            // Volver al paso 1
+            nextStep(1);
+        }
+    </script>
+</body>
+</html>
